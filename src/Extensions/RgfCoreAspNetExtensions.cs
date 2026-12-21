@@ -13,6 +13,8 @@ namespace Recrovit.RecroGridFramework.Extensions;
 public static class RgfCoreAspNetExtensions
 {
 #if DEBUG
+    // Ez az alapérték kizárólag helyi fejlesztéshez való. A NuGet-csomag mindig Release buildből készül,
+    // ezért a publikus dokumentáció a Release alapértékét ismerteti.
     internal const bool DefaultAllowSingleUserModeFromConfiguration = true;
 #else
     internal const bool DefaultAllowSingleUserModeFromConfiguration = false;
@@ -20,7 +22,11 @@ public static class RgfCoreAspNetExtensions
 
     /// <summary>Initializes base RGF and Core features using the application configuration.</summary>
     /// <param name="builder">The application builder receiving the registrations.</param>
-    /// <param name="allowSingleUserModeFromConfiguration">Whether configuration may enable SingleUserMode. Defaults to false. Missing configuration always leaves the mode disabled.</param>
+    /// <param name="allowSingleUserModeFromConfiguration">
+    /// Whether the <c>Recrovit:RecroSec:SingleUserMode</c> setting may enable single-user mode.
+    /// Defaults to <see langword="false"/>.
+    /// A missing setting leaves single-user mode disabled.
+    /// </param>
     /// <returns>The supplied builder.</returns>
     /// <remarks>Core features are registered once per service collection; the host owns the HTTP pipeline.</remarks>
     public static WebApplicationBuilder AddRGF(this WebApplicationBuilder builder, bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration)
@@ -31,7 +37,11 @@ public static class RgfCoreAspNetExtensions
 
     /// <summary>Schedules base RGF and Core feature initialization for the web host.</summary>
     /// <param name="builder">The web host builder receiving the service callback.</param>
-    /// <param name="allowSingleUserModeFromConfiguration">Whether configuration may enable SingleUserMode. Defaults to false. Missing configuration always leaves the mode disabled.</param>
+    /// <param name="allowSingleUserModeFromConfiguration">
+    /// Whether the <c>Recrovit:RecroSec:SingleUserMode</c> setting may enable single-user mode.
+    /// Defaults to <see langword="false"/>.
+    /// A missing setting leaves single-user mode disabled.
+    /// </param>
     /// <returns>The supplied builder.</returns>
     /// <remarks>Uses host configuration and the same enablement rules as the application-builder overload.</remarks>
     public static IWebHostBuilder AddRGF(this IWebHostBuilder builder, bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration)
