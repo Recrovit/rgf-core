@@ -20,6 +20,13 @@ public static class RgfCoreAspNetExtensions
     internal const bool DefaultAllowSingleUserModeFromConfiguration = false;
 #endif
 
+    /// <summary>Initializes Core with the specified permission to enable single-user mode from configuration.</summary>
+    /// <param name="builder">The application builder receiving the registrations.</param>
+    /// <param name="allowSingleUserModeFromConfiguration">Whether configuration may enable single-user mode.</param>
+    /// <returns>The supplied builder.</returns>
+    public static WebApplicationBuilder AddRGF(WebApplicationBuilder builder, bool allowSingleUserModeFromConfiguration)
+        => AddRGF(builder, allowSingleUserModeFromConfiguration, useLegacyAspNetIdentity: false);
+
     /// <summary>Initializes base RGF and Core features using the application configuration.</summary>
     /// <param name="builder">The application builder receiving the registrations.</param>
     /// <param name="allowSingleUserModeFromConfiguration">
@@ -27,13 +34,19 @@ public static class RgfCoreAspNetExtensions
     /// Defaults to <see langword="false"/>.
     /// A missing setting leaves single-user mode disabled.
     /// </param>
+    /// <param name="useLegacyAspNetIdentity">Whether Legacy RecroSec resolves users from the application's ASP.NET Identity cookie.</param>
     /// <returns>The supplied builder.</returns>
     /// <remarks>Core features are registered once per service collection; the host owns the HTTP pipeline.</remarks>
-    public static WebApplicationBuilder AddRGF(this WebApplicationBuilder builder, bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration)
-    {
-        RgfBackendFeatureExtensions.AddRGF(builder, allowSingleUserModeFromConfiguration, new CoreFeature());
-        return builder;
-    }
+    public static WebApplicationBuilder AddRGF(this WebApplicationBuilder builder,
+        bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration, bool useLegacyAspNetIdentity = false)
+        => RgfBackendFeatureExtensions.AddRGF(builder, allowSingleUserModeFromConfiguration, useLegacyAspNetIdentity, new CoreFeature());
+
+    /// <summary>Schedules Core initialization with the specified permission to enable single-user mode from configuration.</summary>
+    /// <param name="builder">The web host builder receiving the service callback.</param>
+    /// <param name="allowSingleUserModeFromConfiguration">Whether configuration may enable single-user mode.</param>
+    /// <returns>The supplied builder.</returns>
+    public static IWebHostBuilder AddRGF(IWebHostBuilder builder, bool allowSingleUserModeFromConfiguration)
+        => AddRGF(builder, allowSingleUserModeFromConfiguration, useLegacyAspNetIdentity: false);
 
     /// <summary>Schedules base RGF and Core feature initialization for the web host.</summary>
     /// <param name="builder">The web host builder receiving the service callback.</param>
@@ -42,10 +55,12 @@ public static class RgfCoreAspNetExtensions
     /// Defaults to <see langword="false"/>.
     /// A missing setting leaves single-user mode disabled.
     /// </param>
+    /// <param name="useLegacyAspNetIdentity">Whether Legacy RecroSec resolves users from the application's ASP.NET Identity cookie.</param>
     /// <returns>The supplied builder.</returns>
     /// <remarks>Uses host configuration and the same enablement rules as the application-builder overload.</remarks>
-    public static IWebHostBuilder AddRGF(this IWebHostBuilder builder, bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration)
-        => RgfBackendFeatureExtensions.AddRGF(builder, allowSingleUserModeFromConfiguration, new CoreFeature());
+    public static IWebHostBuilder AddRGF(this IWebHostBuilder builder,
+        bool allowSingleUserModeFromConfiguration = DefaultAllowSingleUserModeFromConfiguration, bool useLegacyAspNetIdentity = false)
+        => RgfBackendFeatureExtensions.AddRGF(builder, allowSingleUserModeFromConfiguration, useLegacyAspNetIdentity, new CoreFeature());
 
     private sealed class CoreFeature : IRgfBackendFeature
     {

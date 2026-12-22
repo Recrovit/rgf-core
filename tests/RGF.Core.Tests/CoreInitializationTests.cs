@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Recrovit.RecroGridFramework.Abstraction.Contracts.AI;
 using Recrovit.RecroGridFramework.Core.Http;
 using Recrovit.RecroGridFramework.Extensions;
@@ -85,6 +88,51 @@ public sealed class CoreInitializationTests : IDisposable
         Assert.Equal((allow ?? defaultAllow) && configured == true, RecroSec.SingleUserMode);
         Assert.Equal(RecroSec.SingleUserMode, RecroSec.IsAdmin(string.Empty));
         Assert.Single(builder.Services, descriptor => descriptor.ServiceType == typeof(RgfCapabilitiesResponse));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task LegacyAspNetIdentityIsEnabledOnlyByExplicitOptIn(bool webHost, bool optIn)
+    {
+        var builder = WebApplication.CreateBuilder();
+        var scheme = IdentityConstants.ApplicationScheme;
+        const string otherScheme = "test-other-cookie";
+        builder.Services.AddAuthentication(scheme).AddCookie(scheme, options => options.ForwardAuthenticate = otherScheme);
+
+        if (webHost)
+        {
+            if (optIn)
+            {
+                builder.WebHost.AddRGF(useLegacyAspNetIdentity: true);
+            }
+            else
+            {
+                builder.WebHost.AddRGF();
+            }
+        }
+        else if (optIn)
+        {
+            builder.AddRGF(useLegacyAspNetIdentity: true);
+        }
+        else
+        {
+            builder.AddRGF();
+        }
+
+        await using var app = builder.Build();
+        Assert.Single(app.Services.GetServices<RgfCapabilitiesResponse>());
+        var cookieOptions = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>();
+        if (optIn)
+        {
+            Assert.Throws<OptionsValidationException>(() => cookieOptions.Get(scheme));
+        }
+        else
+        {
+            Assert.Equal(otherScheme, cookieOptions.Get(scheme).ForwardAuthenticate);
+        }
     }
 
     public void Dispose()

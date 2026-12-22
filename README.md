@@ -24,6 +24,8 @@ RecroGrid Framework (RGF) Core connects Blazor clients to application data throu
 - RecroSec controls access to application data. RecroDict supplies localized labels and messages.
 - The anonymous `GET /api/rgf/capabilities` endpoint reports whether Recroby is enabled and whether the Blazor filter editor can show the **Ignore case** checkbox. With Core alone, `recrobyEnabled` is `false`.
 
+Existing MVC hosts can opt into local ASP.NET Identity with `builder.AddRGF(useLegacyAspNetIdentity: true)`. The option defaults to `false` and requires the standard application cookie and RecroSec views backed by the application's Identity store when enabled.
+
 ### Recroby integration
 
 Recroby can identify the relevant Grid from a natural language request, offer to open it directly and help users manage filters. With the Recroby package, `AddRGFWithRecroby()` from `Recrovit.RecroGridFramework.AI.Recroby.Extensions` replaces `AddRGF()` and initializes Core as well.
